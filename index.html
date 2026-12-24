@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTrack - Student Performance Analysis</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #222;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 230px;
+            background: #172554;
+            color: white;
+            padding: 30px 20px;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 45px;
+        }
+
+        .sidebar p {
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            color: #dbeafe;
+        }
+
+        .sidebar .active {
+            background: #3730a3;
+            color: white;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #172554;
+        }
+
+        .header p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .welcome {
+            background: linear-gradient(120deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            margin-bottom: 10px;
+        }
+
+        .analytics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+        }
+
+        .purple { color: #4f46e5; }
+        .blue { color: #0891b2; }
+        .green { color: #16a34a; }
+        .red { color: #dc2626; }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            color: #172554;
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 7px;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #4f46e5;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            margin-top: 22px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3730a3;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 9px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .result-item span {
+            color: #64748b;
+        }
+
+        .result-item strong {
+            float: right;
+            color: #172554;
+        }
+
+        .progress-row {
+            margin-bottom: 20px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 10px;
+            background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+            border-radius: 20px;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .records-card {
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 500px;
+        }
+
+        th {
+            background: #eef2ff;
+            color: #172554;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            margin-top: 35px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                display: none;
+            }
+
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .main {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">EduTrack.</div>
+        <p class="active">Dashboard</p>
+        <p>Students</p>
+        <p>Performance</p>
+        <p>Reports</p>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="main">
+
+        <div class="header">
+            <h1>Student Performance Dashboard</h1>
+            <p>Analyze and track student academic performance.</p>
+        </div>
+
+        <!-- Welcome Section -->
+        <div class="welcome">
+            <h2>Welcome to EduTrack!</h2>
+            <p>A simple and smart system to evaluate student results.</p>
+        </div>
+
+        <!-- Analytics Cards -->
+        <div class="analytics">
+
+            <div class="stat-card">
+                <p>Total Students</p>
+                <h2 class="purple">{{ total_students }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Average Percentage</p>
+                <h2 class="blue">{{ average_percentage }}%</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Highest Percentage</p>
+                <h2 class="green">{{ highest_percentage }}%</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Passed Students</p>
+                <h2 class="green">{{ pass_students }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Failed Students</p>
+                <h2 class="red">{{ fail_students }}</h2>
+            </div>
+
+        </div>
+
+        <!-- Form and Result -->
+        <div class="content">
+
+            <!-- Student Form -->
+            <div class="card">
+                <h2>Enter Student Details</h2>
+
+                {% if error %}
+                    <div class="error">{{ error }}</div>
+                {% endif %}
+
+                <form method="POST">
+
+                    <label>Student Name</label>
+                    <input type="text" name="name"
+                           placeholder="Enter student name" required>
+
+                    <label>Mathematics Marks</label>
+                    <input type="number" name="math"
+                           min="0" max="100" step="any" required>
+
+                    <label>Science Marks</label>
+                    <input type="number" name="science"
+                           min="0" max="100" step="any" required>
+
+                    <label>English Marks</label>
+                    <input type="number" name="english"
+                           min="0" max="100" step="any" required>
+
+                    <label>Computer Marks</label>
+                    <input type="number" name="computer"
+                           min="0" max="100" step="any" required>
+
+                    <button type="submit">Calculate Performance</button>
+
+                </form>
+            </div>
+
+            <!-- Student Result -->
+            <div class="card">
+
+                <h2>Student Result</h2>
+
+                {% if result %}
+
+                    <div class="result-item">
+                        <span>Student Name</span>
+                        <strong>{{ result.name }}</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Total Marks</span>
+                        <strong>{{ result.total }}/400</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Percentage</span>
+                        <strong>{{ result.percentage }}%</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Grade</span>
+                        <strong>{{ result.grade }}</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Status</span>
+                        <strong>
+                            <span class="status">{{ result.status }}</span>
+                        </strong>
+                    </div>
+
+                    <h2 style="margin-top:25px;">Subject Performance</h2>
+
+                    {% for subject, marks in result.subjects.items() %}
+
+                        <div class="progress-row">
+
+                            <div class="progress-info">
+                                <span>{{ subject }}</span>
+                                <strong>{{ marks }}%</strong>
+                            </div>
+
+                            <div class="bar-bg">
+                                <div class="bar"
+                                     style="width: {{ marks }}%;"></div>
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p style="color:#64748b; line-height:1.7;">
+                        Student result will appear here after entering
+                        marks and clicking the Calculate Performance button.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Student Records -->
+        <div class="card records-card">
+
+            <h2>Student Records</h2>
+
+            {% if records %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Percentage</th>
+                        <th>Grade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in records %}
+
+                    <tr>
+                        <td>{{ student['Student Name'] }}</td>
+                        <td>{{ student['Percentage'] }}%</td>
+                        <td>{{ student['Grade'] }}</td>
+                        <td>{{ student['Status'] }}</td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+
+                <p style="color:#64748b;">
+                    No student records available yet.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <div class="footer">
+            EduTrack - Student Performance Analysis System
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
